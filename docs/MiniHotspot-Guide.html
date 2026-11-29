@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليلMini MikroTik Hotspot</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #17202a; direction: rtl; line-height: 1.85; font-size: 10.5pt;
+  }
+  h1, h2, h3, h4 { color: #0b3d5c; margin: 0 0 8pt; }
+  h1 { font-size: 24pt; }
+  h2 { font-size: 16pt; border-bottom: 2px solid #d6e6f0; padding-bottom: 5pt; margin-top: 18pt; }
+  h3 { font-size: 12.5pt; margin-top: 13pt; color: #145a78; }
+  h4 { font-size: 11pt; margin-top: 10pt; }
+  p { margin: 5pt 0; }
+  ul, ol { margin: 5pt 0 8pt 0; padding-inline-start: 20pt; }
+  li { margin: 3pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9.5pt; }
+  th, td { border: 1px solid #c9d6df; padding: 5pt 7pt; vertical-align: top; text-align: right; }
+  th { background: #eaf3f8; color: #0b3d5c; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fbfd; }
+  .cover { text-align: center; padding-top: 55mm; page-break-after: always; }
+  .cover h1 { font-size: 30pt; border: none; color: #0b3d5c; }
+  .cover .sub { font-size: 15pt; color: #566573; margin-top: 8pt; }
+  .cover .meta { margin-top: 40mm; font-size: 11pt; color: #34495e; }
+  .cover .pill { display:inline-block; background:#eaf3f8; border:1px solid #b9d3e2;
+                 padding:5pt 14pt; border-radius:20pt; margin:3pt; }
+  .toc { page-break-after: always; }
+  .toc ol { counter-reset: item; list-style: none; padding: 0; }
+  .toc li { border-bottom: 1px dotted #c9d6df; padding: 3pt 0; }
+  .section { page-break-before: always; }
+  .note { background: #fff8e1; border-right: 4px solid #f0b429; padding: 7pt 10pt; margin: 8pt 0; }
+  .warn { background: #fdecea; border-right: 4px solid #d93025; padding: 7pt 10pt; margin: 8pt 0; }
+  .ok { background: #e9f7ef; border-right: 4px solid #1e8449; padding: 7pt 10pt; margin: 8pt 0; }
+  .code { direction: ltr; text-align: left; background: #f4f6f7; border: 1px solid #d5dbdb;
+          border-radius: 5pt; padding: 7pt 9pt; font-family: Consolas, "Courier New", monospace;
+          font-size: 8.7pt; white-space: pre-wrap; margin: 6pt 0 10pt; }
+  .box { border: 1px solid #c9d6df; border-radius: 6pt; padding: 8pt 10pt; margin: 7pt 0; break-inside: avoid; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+  .k { color: #0b3d5c; font-weight: 700; }
+  .small { font-size: 9pt; color: #566573; }
+  .flow { direction: rtl; text-align: center; font-size: 9.5pt; margin: 10pt 0; }
+  .flow span { display:inline-block; border:1px solid #b9d3e2; border-radius:6pt;
+               padding:4pt 8pt; background:#f4f9fc; margin:2pt; }
+  .break { break-inside: avoid; }
+  hr { border: none; border-top: 1px solid #d6e6f0; margin: 12pt 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Mini MikroTik Hotspot</h1>
+  <div class="sub">دليل المستخدم والمسؤول — كل مميزات البرنامج</div>
+  <div class="meta">
+    <div class="pill">الإصدار 0.9 · versionCode 9</div>
+    <div class="pill">نسخة احتياطية v7</div>
+    <div class="pill">أندرويد 12+ · Root / Magisk</div>
+    <div class="pill">Kotlin + Jetpack Compose</div>
+    <div style="margin-top:30pt;color:#566573">تم التجربة على Samsung A21s (arm64-v8a) — نوفمبر 2026</div>
+  </div>
+</div>
+
+<div class="toc">
+  <h1>الفهرس</h1>
+  <ol>
+    <li>ما هو البرنامج وماذا يغطّي؟</li>
+    <li>البدء السريع: المتطلبات، التثبيت، التشغيل</li>
+    <li>كيف يشتغل الهوتسبوت داخلياً (البنية)</li>
+    <li>شرح تبويبات التطبيق الستة</li>
+    <li>إدارة المستخدمين والحصص والزمن</li>
+    <li>البروفايلات وحدود السرعة</li>
+    <li>كوبونات الدخول</li>
+    <li>العملاء والجلسات النشطة</li>
+    <li>Walled Garden والقائمة السوداء وفلترة DNS</li>
+    <li>الأمان: رمز الأدمن، كلمات السر، قفل المحاولات</li>
+    <li>النسخ الاحتياطي والاستيراد والتقارير</li>
+    <li>RADIUS</li>
+    <li>صفحات الويب للعميل والأدمن</li>
+    <li>قوالب HTML القابلة للتعديل</li>
+    <li>الإعدادات: مرجع كامل بالقيم الافتراضية</li>
+    <li>واجهة REST API</li>
+    <li>البناء من المصدر ومسارات الملفات</li>
+    <li>استكشاف الأخطاء والأسئلة الشائعة</li>
+    <li>حدود النسخة</li>
+  </ol>
+</div>
+
+<!-- 1 -->
+<div class="section">
+<h1>1. ما هو البرنامج وماذا يغطّي؟</h1>
+<p>تطبيق أندرويد أصلي يحوّل الهاتف إلى نقطة وصول Wi‑Fi hotspot مع بوابة دخول (Captive Portal) وإدارة مستخدمين شبيهة بـ MikroTik Hotspot / User Manager. التطبيق مبني بـ Kotlin وJetpack Compose (Material 3 / Material You)، ويستخدم صلاحية <span class="k">root</span> لتثبيت قواعد <span class="code" style="display:inline;padding:2pt 4pt">iptables</span> فقط؛ خادما HTTP وDNS يشتغلا بصلاحية التطبيق العادية.</p>
+<p>النسخة الحالية: <b>0.9 / versionCode 9</b>، قاعدة بيانات v5، ونسخة احتياطية v7.</p>
+<h3>اللي بيغطّيه</h3>
+<div class="grid">
+  <div class="box"><span class="k">المصادقة:</span> مستخدمون محليون، كوبونات، ضيوف، RADIUS PAP خارجي.</div>
+  <div class="box"><span class="k">الحدود:</span> حصة MB تراكمية، زمن تراكمي، مهلة خمول، عدد أجهزة مشتركة،.speed limits تقريبية.</div>
+  <div class="box"><span class="k">الشبكة:</span> DNAT للـ HTTP/DNS، Walled Garden، حظر IP/MAC، عزل العملاء، إعادة توجيه آمنة بعد الدخول.</div>
+  <div class="box"><span class="k">الإدارة:</span> 6 تبويبات، صفحة أدمن ويب، REST API، نسخ احتياطي JSON، تقارير CSV، قوالب HTML.</div>
+</div>
+<div class="note">ده تقريب واسع لـ Hotspot/User Manager داخل APK واحد؛ مش نسخة كاملة من RouterOS (مفيش routing/bridging/QoS/MPLS متكامل).</div>
+</div>
+
+<!-- 2 -->
+<div class="section">
+<h1>2. البدء السريع</h1>
+<h3>المتطلبات</h3>
+<ul>
+  <li>هاتف أندرويد 12 أو أحدث، مع صلاحية root عبر Magisk.</li>
+  <li>الهاتف متصل بالإنترنت (واي فاي أو بيانات جوال) عشان يشارك النت.</li>
+  <li>العميل (كمبيوتر/جوال تاني) يتصل بالـ SSID المفتوح اللي بيبعتّه التطبيق.</li>
+</ul>
+<h3>التثبيت والتشغيل</h3>
+<ol>
+  <li>ثبّت APK من <span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\APKs\MiniHotspot-debug.apk</span>.</li>
+  <li>لو الـ uid اتغيّر بعد إعادة التثبيت، افتح Magisk واسمح لتطبيق <b>Mini MikroTik</b> بالـ root مرة واحدة.</li>
+  <li>افتح التطبيق واضغط <b>تشغيل البوابة</b>.</li>
+  <li>من تبويب <b>الحالة</b> تقدر تشوف البوابة والعدّادات، وتفتح صفحة <b>الدخول</b> أو <b>الأدمن</b>. رمز الأدمن الافتراضي <span class="code" style="display:inline;padding:2pt 4pt">change-me</span>.</li>
+  <li> العميل اللي بيتصل بيجيه إشعار «سجّل الدخول للشبكة» وتفتح صفحة الدخول تلقائياً.</li>
+</ol>
+<div class="ok">بعد الدخول يقدر العميل يفتح <span class="code" style="display:inline;padding:2pt 4pt">http://&lt;gateway&gt;/</span> أو <span class="code" style="display:inline;padding:2pt 4pt">/login</span> فيشوف صفحة الحالة مباشرة من غير ما يعمل دخول تاني.</div>
+<h3>العنوان الحالي على الجهاز</h3>
+<table>
+  <tr><th>العنصر</th><th>القيمة</th></tr>
+  <tr><td>بوابة العملاء</td><td><span class="code" style="display:inline;padding:2pt 4pt">192.168.63.156/24</span> (للقراءة فقط)</td></tr>
+  <tr><td>منفذ HTTP الداخلي</td><td>8080</td></tr>
+  <tr><td>منفذ DNS الداخلي</td><td>5353</td></tr>
+  <tr><td>SSID الحالي</td><td>MiniTest / Hamada NET حسب الإعداد</td></tr>
+  <tr><td>وضع الـ AP</td><td>bridged (واي فاي + AP في نفس الشبكة)</td></tr>
+</table>
+</div>
+
+<!-- 3 -->
+<div class="section">
+<h1>3. كيف يشتغل الهوتسبوت داخلياً</h1>
+<div class="flow">
+  <span>عميل Wi‑Fi</span> → <span>Android DHCP + dnsmasq</span> → <span>DNAT 80→8080 / 53→5353</span> → <span>بوابة الدخول</span> → <span>iptables ACCEPT بعد الدخول</span> → <span>النت الحقيقي عبر upstream + MASQUERADE</span>
+</div>
+<h3>نقاط مهمة</h3>
+<ul>
+  <li><b>bridged:</b> التطبيق يشغّل الـ hotspot بـ <span class="code" style="display:inline;padding:2pt 4pt">-b bridged</span>، ولو الجهاز ما بيدعمهوش يرجّع لـ <span class="code" style="display:inline;padding:2pt 4pt">-b 2</span> تلقائياً.</li>
+  <li><b>DHCP:</b> التوزيع الفعلي بتاع Android hotspot. التطبيق ما بيديرش DHCP داخلي بعد الترحيل، وبيضيف قواعد <span class="code" style="display:inline;padding:2pt 4pt">REDIRECT :67 → 6767</span> القديمة تلقائياً؛ بث DHCP أصلاً ما بيمرّش على iptables هنا.</li>
+  <li><b>DNS:</b> أسماء فحص الاتصال (زي www.msftconnecttest.com) تترجّع للبوابة، وباقي الأسماء تتعمل forward لـ DNS الحقيقي. الردود بـ SNAT عشان تظهر من المنفذ 53.</li>
+  <li><b>بعد الدخول:</b> قاعدة DNAT بتتجاوز البوابة فقط (<span class="code" style="display:inline;padding:2pt 4pt">! -d &lt;gateway&gt;</span>)، فصفحات <span class="code" style="display:inline;padding:2pt 4pt">/me</span> و<span class="code" style="display:inline;padding:2pt 4pt">/logout</span> و<span class="code" style="display:inline;padding:2pt 4pt">/style.css</span> تفضل شغالة.</li>
+  <li><b>العدّادات:</b> <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_USAGE</span> بتحسب الـ upload/download على واجهة الـ AP، وبتُسجّل في سجل الاستهلاك.</li>
+  <li><b>المراقبة:</b> Foreground Service يعيد تركيب القواعد كل <span class="k">check_interval</span> (افتراضي 5 ثواني) لو Android مسحها، ومراقب <span class="code" style="display:inline;padding:2pt 4pt">hostapd</span> مستقل يكتشف قفل/فتح الواي فاي فيلغي الجلسة ويظهر إشعار الدخول من جديد.</li>
+  <li><b>السلاسل (chains):</b> <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_NAT, PORTAL_GATE, PORTAL_USAGE, PORTAL_RATE, PORTAL_GARDEN, PORTAL_BLOCK, PORTAL_ISOLATE</span>.</li>
+</ul>
+<h3>كيف يظهر إشعار الدخول؟</h3>
+<p>فحوصات الـ captive (<span class="code" style="display:inline;padding:2pt 4pt">/connecttest.txt</span>، <span class="code" style="display:inline;padding:2pt 4pt">/generate_204</span>، <span class="code" style="display:inline;padding:2pt 4pt">/ncsi.txt</span>، <span class="code" style="display:inline;padding:2pt 4pt">/redirect</span>، <span class="code" style="display:inline;padding:2pt 4pt">/hotspot-detect.html</span>) بترجّع <b>302 للبوابة</b> لحد ما العميل يسجّل، وبعد الدخول بترجّع 200/204 فالإشعار بيختفي.</p>
+</div>
+
+<!-- 4 -->
+<div class="section">
+<h1>4. تبويبات التطبيق الستة</h1>
+<p>الواجهة مبنية بـ Material 3 / Material You: شريط تنقّل سفلي، بطاقات، Filter Chips، وألوان ديناميكية من خلفية الجهاز على أندرويد 12+.</p>
+<table>
+  <tr><th>التبويب</th><th>اللي موجود فيه</th></tr>
+  <tr><td><b>الحالة</b></td><td>بطاقة البوابة، شرائح الروت / الهوتسبوت / الخدمة / DHCP، عدّادات العملاء والمتصلين واستهلاك اليوم، تفاصيل الشبكة، أزرار تشغيل/إيقاف/دخول/أدمن، وفتح تبويب العملاء.</td></tr>
+  <tr><td><b>العملاء</b></td><td>عدّادات (الكل / متصلين / خارج / محظورين)، جدول بكل عميل، طرد/حظر/فك حظر/تعديل حصة/حذف، وحذف كل العملاء غير المتصلين.</td></tr>
+  <tr><td><b>المستخدمون</b></td><td>قسم الكوبونات (توليد/شحن/حذف) وقائمة الحسابات مع الحالة والاستهلاك التراكمي وزر تفعيل/تعطيل، شحن، تعديل، طرد الجلسات، وحذف المستخدم (بعد تأكيد).</td></tr>
+  <tr><td><b>البروفايلات</b></td><td>إضافة/تعديل/حذف بروفايل: سرعة، أجهزة مشتركة، حصة، زمن، خمول، صلاحية، ملاحظة.</td></tr>
+  <tr><td><b>التقارير</b></td><td>استهلاك يومي/ملخص، وتصدير <span class="code" style="display:inline;padding:2pt 4pt">usage-report.csv</span>.</td></tr>
+  <tr><td><b>الإعدادات</b></td><td>كل إعدادات البوابة + Walled Garden/الحظر/DNS + RADIUS + القوالب + النسخ الاحتياطي + المظهر، مع حفظ وإعادة تشغيل أو استعادة الافتراضي.</td></tr>
+</table>
+<div class="note">عنوان البوابة والـ DHCP في الإعدادات <b>للقراءة فقط</b>؛ التعديل اتحذف لأن DHCP بتاع Android هو اللي بيوزّع فعلياً.</div>
+</div>
+
+<!-- 5 -->
+<div class="section">
+<h1>5. إدارة المستخدمين والحصص والزمن</h1>
+<h3>إنشاء وتعديل حساب</h3>
+<ul>
+  <li>الاسم، كلمة السر، البروفايل، حصة MB، الزمن المسموح بالدقائق، صلاحية بالأيام، ربط بـ MAC أو IP، وملاحظة.</li>
+  <li>كلمة السر مشفّرة بـ <b>PBKDF2</b>؛ في نموذج التعديل سيب خانة السر فاضية عشان تحتفظ بالكلمة القديمة.</li>
+  <li><b>بدون كلمة سر:</b> مفتاح خاص يمسح كلمة السر، وتختفي خانة السر تلقائياً في صفحة الدخول لما المستخدم يكتب اسمه.</li>
+  <li><b>حذف المستخدم:</b> زر أحمر مستقل «حذف المستخدم» يفتح مربع تأكيد، وبعد التأكيد يتشطب الحساب وتتقفل كل جلساته.</li>
+</ul>
+<h3>السلوك التراكمي (مهم جداً)</h3>
+<div class="box">
+  <p>الحصة والزمن <b>تراكميان على كل الجلسات</b> للمستخدمين والكوبونات، مش بيتصفّروا عند إعادة الدخول.</p>
+  <p>عند تجاوز أي حد أو انتهاء الصلاحية:</p>
+  <ol>
+    <li>الحساب/الكرت يتعطّل تلقائياً (<span class="code" style="display:inline;padding:2pt 4pt">auto_disabled=true</span>).</li>
+    <li>النت يتقطع، وتظهر رسالة واضحة في صفحة الدخول: «انتهت الحصة (50 MB) — الحساب اتعطّل، راجع الأدمن» أو «انتهت حصة الكرت …» أو «انتهت صلاحية الكرت».</li>
+    <li>الرسالة تفضل ظاهرة لحد ما الدخول ينجح بعد الشحن (فحوصات الخلفية ما تبلعش الرسالة).</li>
+    <li>محاولة الدخول تاني قبل الشحن مرفوضة بنفس الرسالة، وما بيفتحش حصة جديدة.</li>
+  </ol>
+</div>
+<h3>الشحن (Recharge)</h3>
+<p>زر «شحن» في تاب المستخدمون / صفحة الأدمن، أو <span class="code" style="display:inline;padding:2pt 4pt">POST /api/users</span> و<span class="code" style="display:inline;padding:2pt 4pt">POST /api/vouchers</span> مع <span class="code" style="display:inline;padding:2pt 4pt">action: recharge</span>. الشحن يصفّر الاستهلاك ويرفع التعطيل، وللكوبون يصفّر عدد مرات الاستخدام كمان. تغيير الحصة أو الزمن بيعمل شحن تلقائي.</p>
+<h3>جلسات متعددة ونفس الجهاز</h3>
+<p>إعادة الدخول من نفس الـ IP أو الـ MAC بتستبدل الجلسة القديمة ومبتحسبش ضمن حد الأجهزة المشتركة. أجهزة تانية لنفس الحساب محدودة بعدد <span class="k">shared</span> في البروفايل.</p>
+</div>
+
+<!-- 6 -->
+<div class="section">
+<h1>6. البروفايلات وحدود السرعة</h1>
+<p>بروفايل <span class="code" style="display:inline;padding:2pt 4pt">default</span> و<span class="code" style="display:inline;padding:2pt 4pt">vip</span> موجودين افتراضياً. كل بروفايل بيتحكم في:</p>
+<table>
+  <tr><th>الخاصية</th><th>المعنى</th></tr>
+  <tr><td>تنزيل / رفع kb/s</td><td>حد تقريبي لكل عميل عبر <span class="code" style="display:inline;padding:2pt 4pt">iptables -m hashlimit</span> (0 = غير محدود)</td></tr>
+  <tr><td>أجهزة مشتركة</td><td>أقصى عدد جلسات لنفس الحساب في نفس الوقت</td></tr>
+  <tr><td>حصة MB</td><td>للمستخدمين والكوبونات: حد تراكمي على كل الجلسات؛ للضيوف: حد الجلسة</td></tr>
+  <tr><td>الزمن المسموح / مهلة الخمول</td><td>للمستخدمين والكوبونات: زمن تراكمي بالدقائق؛ للضيوف: زمن الجلسة. الخمول لكل جلسة دايماً</td></tr>
+  <tr><td>صلاحية الحساب</td><td>بالأيام؛ بتتحسب من أول دخول لو مفيش تاريخ انتهاء محدد</td></tr>
+  <tr><td>ملاحظة</td><td>وصف اختياري</td></tr>
+</table>
+<div class="note">حدود السرعة تقريبية لأن <span class="code" style="display:inline;padding:2pt 4pt">tc</span>/flower مش مدعوم على الجهاز ده، و<span class="code" style="display:inline;padding:2pt 4pt">hashlimit</span> اتختبر وشغال.</div>
+</div>
+
+<!-- 7 -->
+<div class="section">
+<h1>7. كوبونات الدخول</h1>
+<ul>
+  <li>توليد دفعة من تاب <b>المستخدمون</b>، أو صفحة <span class="code" style="display:inline;padding:2pt 4pt">/admin#vouchers</span>، أو <span class="code" style="display:inline;padding:2pt 4pt">POST /api/vouchers</span>.</li>
+  <li>لكل كوبون: كود، بروفايل، حصة MB، زمن تراكمي، أقصى عدد استخدام، صلاحية أيام، تعطيل، وملاحظة.</li>
+  <li>العميل يكتب الكود في <b>اسم المستخدم أو كلمة السر</b>. خانة السر بتتخفى تلقائياً للكوبونات الصالحة.</li>
+  <li>عدّاد الاستخدام بيزيد مع كل دخول ناجح، والكوبون المستهلك/المنتهي/المعطّل مرفوض برسالة واضحة.</li>
+  <li>الاستهلاك تراكمي زي المستخدمين؛ عند الانتهاء الكرت بيتعطّل تلقائياً.</li>
+  <li>الكوبونات داخل النسخة الاحتياطية، ولها زر شحن وحذف في الواجهة.</li>
+</ul>
+<div class="code">POST /api/vouchers?token=change-me
+{"count":5,"prefix":"VIP","profile":"default","quota_mb":100,"max_uses":1,"validity_days":7}</div>
+</div>
+
+<!-- 8 -->
+<div class="section">
+<h1>8. العملاء والجلسات النشطة</h1>
+<ul>
+  <li>العميل «الخارج» = مش مسجّل دخول ومش محظور.</li>
+  <li><b>طرد (kick):</b> <span class="code" style="display:inline;padding:2pt 4pt">revokeClient()</span> يرجّع العميل لصفحة الدخول ويسمحله يفتح البوابة.</li>
+  <li><b>حظر (deny):</b> يقطع النت <i>و</i> البوابة؛ <b>فك الحظر</b> يرجّعه لصفحة الدخول.</li>
+  <li><b>حذف عميل:</b> فوري، بيشيل قواعد iptables بتاعته عشان العدّادات ما تتراكمش، وبيمنع إعادة إضافته من ARP لمدة 10 دقائق.</li>
+  <li><b>حذف تلقائي:</b> بعد <span class="k">stale_client_minutes</span> (افتراضي 30 دقيقة، و0 يعطّله).</li>
+  <li>أي تغيير على الحساب (تعطيل/حذف/انتهاء/تجاوز حصة أو زمن أو خمول) بيقطع النت في دورة الفحص.</li>
+</ul>
+</div>
+
+<!-- 9 -->
+<div class="section">
+<h1>9. Walled Garden والقائمة السوداء وفلترة DNS</h1>
+<h3>Walled Garden</h3>
+<p>سماح لـ IP/CIDR أو نطاق <b>قبل</b> الدخول؛ بيترجم لقواعد <span class="code" style="display:inline;padding:2pt 4pt">RETURN</span> في <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_GARDEN_NAT</span> و<span class="code" style="display:inline;padding:2pt 4pt">ACCEPT</span> في <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_GARDEN</span>. التغيير فوري من غير إعادة تشغيل.</p>
+<h3>القائمة السوداء</h3>
+<p>حظر IP أو MAC عبر <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_BLOCK</span>، وهي أول قاعدة في <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_GATE</span> فالحظر يسبق السماح.</p>
+<h3>فلترة DNS</h3>
+<ul>
+  <li>أضف دومين زي <span class="code" style="display:inline;padding:2pt 4pt">facebook.com</span> أو <span class="code" style="display:inline;padding:2pt 4pt">*.ads.example.com</span>.</li>
+  <li>صيغة <span class="code" style="display:inline;padding:2pt 4pt">*.domain</span> بتتخزن كـ <span class="code" style="display:inline;padding:2pt 4pt">domain</span> وتغطّي النطاق وكل نطاقاته الفرعية؛ <span class="code" style="display:inline;padding:2pt 4pt">=domain</span> للمطابقة المضبوطة فقط.</li>
+  <li>استعلامات A/AAAA للدومين أو نطاقاته الفرعية تاخد <b>NXDOMAIN</b> من خادم DNS المحلي قبل أي forward.</li>
+  <li>التفعيل/الإيقاف من الإعدادات (<span class="code" style="display:inline;padding:2pt 4pt">dns_filtering</span>).</li>
+</ul>
+<h3>عزل العملاء</h3>
+<p>مفتاح «عزل العملاء» ينشئ <span class="code" style="display:inline;padding:2pt 4pt">PORTAL_ISOLATE</span> أول حاجة في <span class="code" style="display:inline;padding:2pt 4pt">FORWARD</span>، فيُرفض أي تبادل بين عميلين على واجهة الـ AP، مع استثناء البوابة عشان صفحة الدخول والـ API يفضلوا شغالين. التفعيل فوري.</p>
+</div>
+
+<!-- 10 -->
+<div class="section">
+<h1>10. الأمان</h1>
+<ul>
+  <li><b>رمز الأدمن</b> مشفّر في Android Keystore بـ AES-GCM؛ القيمة الصريحة في الذاكرة فقط. القديم اترحّل تلقائياً. الافتراضي <span class="code" style="display:inline;padding:2pt 4pt">change-me</span> ويفضل ياتغيّر من الإعدادات أو صفحة الأدمن.</li>
+  <li><b>كلمات السر</b> PBKDF2؛ الترحيل من النص العادي حصل تلقائياً عند ترقية DB من v2 لـ v3.</li>
+  <li><b>قفل المحاولات:</b> بعد 5 محاولات فاشلة (قابلة للتغيير أو الإلغاء بـ 0) العميل يتقفل 10 دقائق، ويظهر في <span class="code" style="display:inline;padding:2pt 4pt">/api/lockouts</span>؛ ممكن فك القفل من الأدمن أو <span class="code" style="display:inline;padding:2pt 4pt">POST /api/lockouts {"ip":"..."}</span>. الدخول الناجح يمسح العدّاد، والفاشل ما بيفتحش النت.</li>
+  <li><b>منع open redirect:</b> وجهة ما بعد الدخول لازم تكون داخل الموقع؛ الوجهات الخارجية مرفوضة.</li>
+</ul>
+</div>
+
+<!-- 11 -->
+<div class="section">
+<h1>11. النسخ الاحتياطي والاستيراد والتقارير</h1>
+<h3>النسخة الاحتياطية</h3>
+<ul>
+  <li>ملف JSON يشمل: الإعدادات، المستخدمين، البروفايلات، Walled Garden، الحظر، فلترة DNS، الكوبونات، القوالب المعدّلة، والحقول التراكمية الجديدة (<span class="code" style="display:inline;padding:2pt 4pt">used_bytes</span>، <span class="code" style="display:inline;padding:2pt 4pt">used_seconds</span>، <span class="code" style="display:inline;padding:2pt 4pt">auto_disabled</span>).</li>
+  <li>المسار: <span class="code" style="display:inline;padding:2pt 4pt">/storage/emulated/0/Android/data/com.minimikrotik.portal/files/backup/mini-mikrotik-backup.json</span></li>
+  <li>من تاب الإعدادات (تصدير/استيراد) أو <span class="code" style="display:inline;padding:2pt 4pt">GET/POST /api/backup</span>.</li>
+  <li>كلمات السر في الملف مشفّرة، مش نص عادي. رقم النسخة لسه <b>v7</b> عشان التوافق.</li>
+  <li><span class="code" style="display:inline;padding:2pt 4pt">POST /api/config</span> تحديث جزئي؛ الاستيراد استعادة كاملة.</li>
+</ul>
+<h3>التقارير</h3>
+<ul>
+  <li>سجل الاستهلاك بيتسجّل منهجياً مع كل دورة فحص (IP، مستخدم، بروفايل، رفع، تنزيل).</li>
+  <li>تصدير CSV: <span class="code" style="display:inline;padding:2pt 4pt">usage-report.csv</span>.</li>
+  <li>ملخص يومي: <span class="code" style="display:inline;padding:2pt 4pt">GET /api/usage?days=7</span>.</li>
+</ul>
+</div>
+
+<!-- 12 -->
+<div class="section">
+<h1>12. RADIUS</h1>
+<ul>
+  <li>مصادقة PAP عبر سيرفر خارجي من غير مكتبات (UDP + MD5 حسب البروتوكول).</li>
+  <li>التوقيع متحقق منه: رد <span class="code" style="display:inline;padding:2pt 4pt">Access-Accept/Reject</span> و<span class="code" style="display:inline;padding:2pt 4pt">Accounting-Response</span> لازم يكون موقّع بالـ secret وauthenticator الطلب.</li>
+  <li>محاسبة Start / Interim (كل 12 دورة) / Stop لكل جلسة لما <span class="code" style="display:inline;padding:2pt 4pt">radius_accounting</span> مفعّل.</li>
+  <li><span class="code" style="display:inline;padding:2pt 4pt">radius_fallback</span>: الرجوع للمستخدمين المحليين لو السيرفر غير متاح؛ الرفض بكلمة سر غلط رفض فعلي مش رجوع.</li>
+  <li>جلسات RADIUS والكوبونات معرّف خارجي (<span class="code" style="display:inline;padding:2pt 4pt">user_id</span> سالب) فما تتقفلش في دورة الفحص لما دخول الضيوف متوقف.</li>
+  <li>الإعدادات: تفعيل، عنوان، منفذ (1812)، secret، محاسبة، رجوع للمحليين — من الإعدادات أو <span class="code" style="display:inline;padding:2pt 4pt">/admin</span>.</li>
+</ul>
+</div>
+
+<!-- 13 -->
+<div class="section">
+<h1>13. صفحات الويب للعميل والأدمن</h1>
+<table>
+  <tr><th>الصفحة</th><th>الوظيفة</th></tr>
+  <tr><td><span class="code" style="display:inline;padding:2pt 4pt">http://&lt;gateway&gt;/</span> أو <span class="code" style="display:inline;padding:2pt 4pt">/login</span></td><td>صفحة الدخول للعملاء غير المسجلين؛ وصفحة الحالة تلقائياً للعميل المتصل.</td></tr>
+  <tr><td><span class="code" style="display:inline;padding:2pt 4pt">/me?token=...</span></td><td>ملخص الجلسة: المستخدم، IP، MAC، البروفايل، الاستهلاك، الحصة، النسبة، السرعة، الرابط الدائم، وزر الخروج.</td></tr>
+  <tr><td><span class="code" style="display:inline;padding:2pt 4pt">/admin?token=change-me</span></td><td>جلسات، مستخدمون، بروفايلات، Walled Garden، DNS، حظر، إعدادات البوابة، RADIUS، سجل الأحداث، قوالب HTML.</td></tr>
+  <tr><td><span class="code" style="display:inline;padding:2pt 4pt">/logout</span> (POST)</td><td>تسجيل خروج وإلغاء سماح iptables مع إبقاء البوابة متاحة.</td></tr>
+  <tr><td>فحوص الـ captive</td><td>302 للبوابة قبل الدخول، و200/204 بعده.</td></tr>
+</table>
+<p>صفحة الدخول بتحفظ الوجهة الأصلية في حقل <span class="code" style="display:inline;padding:2pt 4pt">dest</span> (من <span class="code" style="display:inline;padding:2pt 4pt">dest/dst/redirect/next/url</span> أو Referer)، وبعد الدخول يترجّع العميل للصفحة اللي كان بيطلبها، وإلا لصفحة الحالة.</p>
+</div>
+
+<!-- 14 -->
+<div class="section">
+<h1>14. قوالب HTML القابلة للتعديل</h1>
+<p>من الإعدادات → «قوالب صفحات HTML» تقدر تعدّل الكود داخل التطبيق وتحفظه فوراً، أو تنزّل النسخة الافتراضية إلى <span class="code" style="display:inline;padding:2pt 4pt">Downloads/</span> وتعدّلها على كمبيوتر ثم ترفعها، أو ترجّع للافتراضي لقالب واحد / لكل القوالب. القوالب داخل النسخة الاحتياطية.</p>
+<h3>رموز صفحة الدخول</h3>
+<div class="code">{{PAGE_TITLE}}  {{TITLE}}  {{WELCOME}}  {{ERROR_BOX}}
+{{LOGIN_FORM}}  {{GUEST_HINT}}  {{HINTS}}  {{FOOTER}}</div>
+<h3>رموز صفحة الحالة</h3>
+<div class="code">{{PAGE_TITLE}} {{TITLE}} {{USERNAME}} {{IP}} {{MAC}} {{PROFILE}}
+{{USED_MB}} {{SESSION_MB}} {{QUOTA}} {{PERCENT}} {{REMAINING}} {{BAR}}
+{{UP_MB}} {{DOWN_MB}} {{SPEED}} {{GATEWAY}} {{PERMALINK}} {{LOGOUT_FORM}} {{FOOTER}}</div>
+<div class="note"><span class="code" style="display:inline;padding:2pt 4pt">{{LOGIN_FORM}}</span> بيولّد النموذج كاملاً ومعه سكربت يخفي خانة السر للمستخدمين بدون كلمة سر والكوبونات. لو عملت قالب من غير الرمز ده، البوابة تلصق نموذج احتياطي عشان الدخول ما يتكسرش.</div>
+</div>
+
+<!-- 15 -->
+<div class="section">
+<h1>15. الإعدادات: مرجع كامل بالقيم الافتراضية</h1>
+<table>
+  <tr><th>القسم</th><th>الإعدادات والقيم الافتراضية</th></tr>
+  <tr><td>الشبكة</td><td>SSID = MiniTest · band = bridged (أو 2 / 5 / any) · upstream = auto (أو wifi / mobile)</td></tr>
+  <tr><td>البوابة / DHCP</td><td>192.168.63.156/24 · DHCP مفعّل من Android · للقراءة فقط</td></tr>
+  <tr><td>الخادم</td><td>HTTP 8080 · DNS 5353 · عنوان = «Wi-Fi Hotspot» · رسالة ترحيب عربية · رمز أدمن مشفّر (change-me)</td></tr>
+  <tr><td>المراقبة</td><td>check_interval = 5 ثواني · stale_client_minutes = 30 (0 = معطل)</td></tr>
+  <tr><td>البوابة (MikroTik)</td><td>allow_guest = true · enforce_rates = true · garden_enabled = true · dns_filtering = true · client_isolation = false · max_login_fails = 5 · login_lock_minutes = 10 · guest_profile = default</td></tr>
+  <tr><td>Walled Garden / الحظر / DNS</td><td>إضافة وحذف قواعد مباشرة، وتطبيق فوري</td></tr>
+  <tr><td>RADIUS</td><td>مطفي افتراضياً · منفذ 1812 · accounting = true · fallback = true</td></tr>
+  <tr><td>المظهر</td><td>الوضع = system · Material You = true</td></tr>
+  <tr><td>القوالب</td><td>تعديل / رفع / تنزيل افتراضي وحالي / إعادة للافتراضي</td></tr>
+  <tr><td>النسخ الاحتياطي</td><td>تصدير / استيراد JSON (v7)</td></tr>
+</table>
+<p>زر <b>حفظ وإعادة تشغيل البوابة</b> يطبّق التغييرات فوراً. تغيير الاسم أو المنافذ أو مصدر النت محتاج إعادة تشغيل. زر <b>استعادة الإعدادات الافتراضية</b> يرجّع كل القيم فوق.</p>
+</div>
+
+<!-- 16 -->
+<div class="section">
+<h1>16. واجهة REST API</h1>
+<p>كل الطلبات محتاجة الرمز إما في الهيدر <span class="code" style="display:inline;padding:2pt 4pt">X-Admin-Token</span> أو <span class="code" style="display:inline;padding:2pt 4pt">?token=</span>. الطلب غير المصرح به بيرجّع 401.</p>
+<table>
+  <tr><th>Endpoint</th><th>الطرق</th><th>الوظيفة</th></tr>
+  <tr><td>/api/status</td><td>GET</td><td>الحالة: version=7, running, gateway, net_prefix, dhcp_enabled, العدّادات، stale_client_minutes</td></tr>
+  <tr><td>/api/users</td><td>GET/POST/PUT/DELETE</td><td>إدارة المستخدمين + <span class="code" style="display:inline;padding:2pt 4pt">action: recharge</span></td></tr>
+  <tr><td>/api/profiles</td><td>GET/POST/PUT/DELETE</td><td>إدارة البروفايلات</td></tr>
+  <tr><td>/api/clients</td><td>GET/POST/DELETE</td><td>عرض العملاء، طرد/حظر/فك حظر/تعديل حصة، حذف فردي أو <span class="code" style="display:inline;padding:2pt 4pt">clean_disconnected</span></td></tr>
+  <tr><td>/api/dns-filters</td><td>GET/POST/DELETE</td><td>إدارة فلترة DNS</td></tr>
+  <tr><td>/api/vouchers</td><td>GET/POST/DELETE</td><td>توليد/إدارة/شحن الكوبونات</td></tr>
+  <tr><td>/api/lockouts</td><td>GET/POST/DELETE</td><td>عرض وفك قفل محاولات الدخول</td></tr>
+  <tr><td>/api/events</td><td>GET</td><td>آخر 100 حدث</td></tr>
+  <tr><td>/api/config</td><td>GET/POST/PUT</td><td>قراءة/تعديل الإعدادات (تحديث جزئي؛ gateway_ip وdhcp_* متجاهَلة)</td></tr>
+  <tr><td>/api/backup</td><td>GET/POST</td><td>تصدير/استيراد</td></tr>
+  <tr><td>/api/usage</td><td>GET</td><td>ملخص يومي، مثال <span class="code" style="display:inline;padding:2pt 4pt">?days=7</span></td></tr>
+  <tr><td>/api/templates</td><td>GET/POST/PUT/DELETE</td><td>قوالب HTML؛ <span class="code" style="display:inline;padding:2pt 4pt">?download=login|status</span> ينزّل الافتراضي و<span class="code" style="display:inline;padding:2pt 4pt">-current</span> الحالي</td></tr>
+</table>
+<h3>أمثلة</h3>
+<div class="code">curl.exe "http://192.168.63.156/api/status?token=change-me"
+curl.exe -X POST -H "X-Admin-Token: change-me" -H "Content-Type: application/json" `
+  -d '{"value":"facebook.com"}' "http://192.168.63.156/api/dns-filters"
+curl.exe -X POST -H "Content-Type: application/json" `
+  -d '{"action":"recharge","name":"hamada"}' "http://192.168.63.156/api/users?token=change-me"
+curl.exe -X POST -H "Content-Type: application/json" `
+  -d '{"action":"recharge","id":1}' "http://192.168.63.156/api/vouchers?token=change-me"</div>
+</div>
+
+<!-- 17 -->
+<div class="section">
+<h1>17. البناء من المصدر ومسارات الملفات</h1>
+<table>
+  <tr><th>العنصر</th><th>المسار</th></tr>
+  <tr><td>المصدر</td><td><span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\Projects\MiniHotspot</span></td></tr>
+  <tr><td>APK الناتج</td><td><span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\APKs\MiniHotspot-debug.apk</span></td></tr>
+  <tr><td>هذا الدليل (PDF)</td><td><span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\APKs\MiniHotspot-User-Guide.pdf</span></td></tr>
+  <tr><td>SDK وGradle</td><td><span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\BuildFiles</span></td></tr>
+  <tr><td>adb</td><td><span class="code" style="display:inline;padding:2pt 4pt">C:\platform-tools\adb.exe</span></td></tr>
+  <tr><td>مرجع Python القديم</td><td><span class="code" style="display:inline;padding:2pt 4pt">C:\platform-tools\hotspot-portal\portal.py</span></td></tr>
+</table>
+<div class="code">cd C:\apk-builds\Projects\MiniHotspot
+.\gradlew.bat assembleDebug --offline --no-daemon
+
+C:\platform-tools\adb.exe install -r C:\apk-builds\APKs\MiniHotspot-debug.apk</div>
+<p>الـ task <span class="code" style="display:inline;padding:2pt 4pt">copyDebugApk</span> ينسخ الناتج تلقائياً. تحذير <span class="code" style="display:inline;padding:2pt 4pt">Failed connecting to Kotlin compile daemon</span> بيظهر أحياناً والـ Gradle بيرجع للـ fallback وينتهي بـ <b>BUILD SUCCESSFUL</b>.</p>
+</div>
+
+<!-- 18 -->
+<div class="section">
+<h1>18. استكشاف الأخطاء والأسئلة الشائعة</h1>
+<div class="box"><span class="k">العميل ما بيجيه إشعار الدخول بعد قفل/فتح الواي فاي؟</span><br>مراقب hostapd بيلغي الجلسة عند AP-STA-DISCONNECTED ثم CONNECTED، فيرجّع فحص الـ captive 302. لو في أكتر من بروفايل بنفس اسم الـ SSID على ويندوز (WPA2 وOpen)، استخدم البروفايل المفتوح أو احذف القديم.</div>
+<div class="box"><span class="k">الـ ping من الكمبيوتر بيخرج من الكابل مش من الهوتسبوت؟</span><br>استخدم <span class="code" style="display:inline;padding:2pt 4pt">ping -S 192.168.63.199 8.8.8.8</span> و<span class="code" style="display:inline;padding:2pt 4pt">curl.exe --noproxy '*' --interface 192.168.63.199 ...</span>.</div>
+<div class="box"><span class="k">البوابة ما فتحتش بعد تغيير IP من الإعدادات؟</span><br>ده متعمّد: العنوان والتوزيع بتاع Android hotspot. الحقول للقراءة فقط، وأي <span class="code" style="display:inline;padding:2pt 4pt">gateway_ip</span>/<span class="code" style="display:inline;padding:2pt 4pt">dhcp_*</span> قديم من API أو باك أب اتجاهَل.</div>
+<div class="box"><span class="k">الاستهلاك مش ظاهر إلا بعد ما أعمل login تاني؟</span><br>اتصلح في 0.8: العميل المتصل لما يفتح <span class="code" style="display:inline;padding:2pt 4pt">/</span> أو <span class="code" style="display:inline;padding:2pt 4pt">/login</span> بيشوف صفحة الحالة مباشرة من غير دخول تاني.</div>
+<div class="box"><span class="k">الحصة خلصت ورجعت فتحت من أول وجديد؟</span><br>اتصلح في 0.7: الحصة والزمن تراكميون، والحساب/الكرت بيتعطّل تلقائياً لحد ما الأدمن يشحنه. الرسالة بتفضل ظاهرة في صفحة الدخول.</div>
+<div class="box"><span class="k">المستخدم محذوف أو الكوبون مش شغال؟</span><br>الدخول الفاشل بيظهر سبب واضح بدل «اسم المستخدم غير موجود». راجع تاب المستخدمون أو <span class="code" style="display:inline;padding:2pt 4pt">/admin</span>.</div>
+<div class="box"><span class="k">التطبيق ما عندهش root؟</span><br>افتح Magisk واسمح للتطبيق بصلاحية root بعد كل إعادة تغير الـ uid، ثم أعد تشغيل البوابة.</div>
+</div>
+
+<!-- 19 -->
+<div class="section">
+<h1>19. حدود النسخة</h1>
+<p>البرنامج تقريب واسع لـ Hotspot/User Manager بتاع MikroTik داخل APK واحد، مش نسخة كاملة من RouterOS (اللي فيه routing/bridging/QoS/MPLS/... إلخ). اللي بيغطّيه هنا: المصادقة، الكوبونات، قفل المحاولات، البروفايلات، الحصص التراكمية، الزمن، السرعة التقريبية، Walled Garden، الحظر، عزل العملاء، إعادة التوجيه، DNS، RADIUS، API، قوالب HTML، النسخ الاحتياطي، والتقارير.</p>
+<div class="ok" style="margin-top:25pt;text-align:center">
+  نهاية الدليل — الإصدار 0.9 · تم التوثيق بعد البناء والاختبار على الجهاز الفعلي.
+</div>
+</div>
+
+</body>
+</html>

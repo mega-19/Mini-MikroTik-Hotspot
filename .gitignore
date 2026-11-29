@@ -1,0 +1,14 @@
+# Gradle / Kotlin caches
+.gradle/
+.kotlin/
+build/
+**/build/
+
+# Local machine paths and IDE files
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Kept out of git: build outputs live in C:/apk-builds/MiniHotspot and C:/apk-builds/APKs.
+# The ready APK and the PDF guide are committed deliberately under apk/ and docs/.

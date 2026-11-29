@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mini MikroTik</string>
+    <string name="channel_name">Hotspot Portal</string>
+    <string name="channel_description">Run captive portal service</string>
+</resources>
