@@ -5,13 +5,19 @@
 
 package com.minimikrotik.portal
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -19,13 +25,14 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -38,6 +45,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -50,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -58,7 +67,6 @@ fun PortalApp(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onOpenUrl: (String) -> Unit,
-    onStopHotspot: () -> Unit,
     onRestart: () -> Unit,
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
@@ -125,8 +133,6 @@ fun PortalApp(
                 onStart = onStart,
                 onStop = onStop,
                 onOpenUrl = onOpenUrl,
-                onStopHotspot = onStopHotspot,
-                onOpenClients = { tab = 1 },
             )
             1 -> ClientsScreen(modifier = Modifier.padding(padding))
             2 -> UsersScreen(modifier = Modifier.padding(padding))
@@ -150,8 +156,6 @@ fun StatusScreen(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onOpenUrl: (String) -> Unit,
-    onStopHotspot: () -> Unit,
-    onOpenClients: () -> Unit,
 ) {
     val status by PortalController.status.collectAsState()
     // الأرقام بس بتتحدّث هنا — قائمة العملاء بقت في صفحة مستقلة عشان ما تبطّش الحالة.
@@ -188,17 +192,24 @@ fun StatusScreen(
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Mini MikroTik Hotspot", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        status.gateway.ifBlank { PortalConfig.gatewayIp },
-                        style = MaterialTheme.typography.headlineMedium,
+                        status.message.ifBlank { if (status.running) "البوابة شغالة" else "البوابة متوقفة" },
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(status.message, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        status.gateway.ifBlank { PortalConfig.gatewayIp },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StateChip(if (status.root) "الروت ✅" else "الروت ❌")
-                        StateChip(if (status.hotspot) "Hotspot شغال" else "Hotspot متوقف")
-                        StateChip(if (status.running) "الخدمة شغالة" else "الخدمة متوقفة")
-                        StateChip("DHCP ${if (PortalConfig.dhcpEnabled) "مفعّل" else "متوقف"}")
+                        StateChip(if (status.root) "الروت ✅" else "الروت ❌", status.root)
+                        StateChip(if (status.hotspot) "Hotspot شغال" else "Hotspot متوقف", status.hotspot)
+                        StateChip(if (status.running) "الخدمة شغالة" else "الخدمة متوقفة", status.running)
+                        StateChip(
+                            "DHCP ${if (PortalConfig.dhcpEnabled) "مفعّل" else "متوقف"}",
+                            PortalConfig.dhcpEnabled,
+                        )
                     }
                 }
             }
@@ -209,10 +220,6 @@ fun StatusScreen(
                 StatCard("العملاء", clientCount.toString(), Modifier.weight(1f))
                 StatCard("متصلين", activeCount.toString(), Modifier.weight(1f))
                 StatCard("اليوم", "%.1f MB".format(todayMb), Modifier.weight(1f))
-            }
-            OutlinedButton(onClick = onOpenClients, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.People, contentDescription = null)
-                Text("  العملاء وحذف الخارج")
             }
         }
 
@@ -232,45 +239,63 @@ fun StatusScreen(
                     Info("الخروج", status.upstream.ifBlank { "—" })
                     Info("HTTP / DNS", "${PortalConfig.httpPort} / ${PortalConfig.dnsPort}")
                     Info("محظورون", blockedCount.toString())
+
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    ) {
+                        Text(
+                            "صفحة الدخول",
+                            color = if (status.gateway.isNotBlank()) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier.clickable(enabled = status.gateway.isNotBlank()) {
+                                if (status.portalUrl.isNotBlank()) onOpenUrl(status.portalUrl)
+                            },
+                        )
+                        Text(
+                            "لوحة الأدمن",
+                            color = if (status.gateway.isNotBlank()) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier.clickable(enabled = status.gateway.isNotBlank()) {
+                                if (status.adminUrl.isNotBlank()) onOpenUrl(status.adminUrl)
+                            },
+                        )
+                    }
                 }
             }
         }
 
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onStart, modifier = Modifier.weight(1f)) { Text("تشغيل") }
-                OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f)) { Text("إيقاف") }
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = { if (status.portalUrl.isNotBlank()) onOpenUrl(status.portalUrl) },
-                    modifier = Modifier.weight(1f),
-                    enabled = status.gateway.isNotBlank(),
+            // زران بس في صفحة الحالة: تشغيل / إيقاف. باقي الإجراءات في التبويبات أو روابط نصية فوق.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier.weight(1f).height(56.dp),
                 ) {
-                    Icon(Icons.Filled.OpenInBrowser, contentDescription = null)
-                    Text("  الدخول", maxLines = 1)
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("تشغيل")
                 }
                 OutlinedButton(
-                    onClick = { if (status.adminUrl.isNotBlank()) onOpenUrl(status.adminUrl) },
-                    modifier = Modifier.weight(1f),
-                    enabled = status.gateway.isNotBlank(),
+                    onClick = onStop,
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 ) {
-                    Icon(Icons.Filled.Dashboard, contentDescription = null)
-                    Text("  الأدمن", maxLines = 1)
+                    Icon(Icons.Filled.Stop, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("إيقاف")
                 }
-            }
-            OutlinedButton(onClick = onStopHotspot, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Icon(Icons.Filled.PowerSettingsNew, contentDescription = null)
-                Text("  إيقاف الـ Hotspot")
             }
         }
 
         item {
             Text(
-                "إدارة العملاء وحذف غير المتصلين من تبويب «العملاء». عنوان البوابة يُعدّل من الإعدادات.",
+                "العملاء وحذف غير المتصلين من تبويب «العملاء». الإعدادات من أيقونة الترس أعلى الشاشة.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -388,8 +413,20 @@ fun ClientsScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StateChip(label: String) {
-    AssistChip(onClick = {}, enabled = false, label = { Text(label, style = MaterialTheme.typography.labelSmall) })
+private fun StateChip(label: String, active: Boolean = true) {
+    // شارة عرض فقط (مش زر) عشان صفحة الحالة مايبقاش فيها غير زري تشغيل/إيقاف.
+    val color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = color.copy(alpha = 0.12f),
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+        )
+    }
 }
 
 @Composable
@@ -424,7 +461,7 @@ private fun ClientCard(c: Client, onAction: (String, String) -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
                 Text("${c.username} — $state", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                StateChip(state)
+                StateChip(state, active = state == "متصل")
             }
             Text(
                 "IP: ${c.ip}   MAC: ${c.mac.ifBlank { "؟" }}",

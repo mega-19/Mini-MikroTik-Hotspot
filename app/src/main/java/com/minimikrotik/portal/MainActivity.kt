@@ -44,9 +44,13 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(), color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                     PortalApp(
                         onStart = { startPortal() },
-                        onStop = { stopService(Intent(this, PortalService::class.java).setAction(PortalService.ACTION_STOP)) },
+                        // زر الإيقاف الوحيد في صفحة الحالة يوقف الخدمة والهوتسبوت مع بعض.
+                        onStop = {
+                            stopService(Intent(this, PortalService::class.java).setAction(PortalService.ACTION_STOP))
+                            NetworkInfo.stopHotspot()
+                            PortalController.refresh()
+                        },
                         onOpenUrl = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
-                        onStopHotspot = { NetworkInfo.stopHotspot(); PortalController.refresh() },
                         onRestart = {
                             stopService(Intent(this, PortalService::class.java).setAction(PortalService.ACTION_STOP))
                             // خلّي STOP يوصل قبل START عشان الإعدادات الجديدة تتحمل بسعة

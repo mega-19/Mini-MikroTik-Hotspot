@@ -5,9 +5,10 @@
 ## تنزيلات جاهزة
 
 - المستودع: [Mini MikroTik Hotspot](https://github.com/mega-19/Mini-MikroTik-Hotspot)
-- [الريليس v0.9](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/tag/v0.9) — أول إصدار علني.
-- [APK الإصدار 0.9](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/download/v0.9/MiniHotspot-debug.apk) — مثبّت وجرّب على Samsung A21s / أندرويد 12 (يحتاج root عبر Magisk). النسخة داخل `apk/` مطابقة للمرفق.
-- [دليل المستخدم والمسؤول PDF](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/download/v0.9/MiniHotspot-User-Guide.pdf) — 21 صفحة تشرح كل مميزات البرنامج. النسخة داخل `docs/` مطابقة للمرفق.
+- [الريليس v0.10](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/tag/v0.10) — آخر تحديث: تصميم مبسّط لصفحة الحالة مع زرين فقط (تشغيل/إيقاف).
+- [APK الإصدار 0.10](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/download/v0.10/MiniHotspot-debug.apk) — مثبّت وجرّب على Samsung A21s / أندرويد 12 (يحتاج root عبر Magisk). النسخة داخل `apk/` مطابقة للمرفق.
+- [دليل المستخدم والمسؤول PDF](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/download/v0.10/MiniHotspot-User-Guide.pdf) — 21 صفحة تشرح كل مميزات البرنامج. النسخة داخل `docs/` مطابقة للمرفق.
+- [الريليس v0.9](https://github.com/mega-19/Mini-MikroTik-Hotspot/releases/tag/v0.9) — أول إصدار علني (للأرشيف).
 - [مصدر الدليل HTML](docs/MiniHotspot-Guide.html) للتعديل وإعادة التوليد.
 - الموقع الشخصي: [mega-19.github.io](https://mega-19.github.io)
 
@@ -219,7 +220,7 @@ curl.exe -X POST -H "X-Admin-Token: change-me" -H "Content-Type: application/jso
 
 ## الحالة الحالية على الجهاز
 
-- تم البناء والتثبيت بنجاح على Samsung A21s / Android 12 (قاعدة بيانات v5: حصة/زمن تراكميين للمستخدمين والكوبونات، وإشعار انتهاء في صفحة الدخول). إصدار APK: `0.9` / `versionCode 9` (نسخة احتياطية v7).
+- تم البناء والتثبيت بنجاح على Samsung A21s / Android 12 (قاعدة بيانات v5: حصة/زمن تراكميين للمستخدمين والكوبونات، وإشعار انتهاء في صفحة الدخول). إصدار APK: `0.10` / `versionCode 10` (نسخة احتياطية v7). في 0.10 بقت صفحة الحالة فيها زرين فقط: تشغيل وإيقاف (الإيقاف يوقف الخدمة والهوتسبوت)، وروابط الدخول/الأدمن اتنقلت كنصوص داخل بطاقة تفاصيل الشبكة.
 - تم اختبار `/` و`/style.css` و`/connecttest.txt` و`/generate_204` و`/admin` و`/api/status`.
 - تم اختبار تسجيل دخول تجريبي وإنشاء قاعدة `ACCEPT`، ثم مسح البيانات.
 - **مشاركة النت من الواي فاي شغالة ✅**: الجهاز متصل بـ `WE_8C4910` والهوتسبوت `Hamada NET` في وضع bridged.
