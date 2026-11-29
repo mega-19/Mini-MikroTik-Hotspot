@@ -3,8 +3,8 @@ package com.minimikrotik.portal
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
+import android.view.MotionEvent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,9 +21,28 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 
 class MainActivity : ComponentActivity() {
+    private var touchDownAt = 0L
+
     private val notifyPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* no-op */ }
+
+    /**
+     * أي ضغطة (زر، رابط، تبويب، إعداد...) بتشغّل دائرة التحميل الموحّدة.
+     *شرط "الضغطة القصيرة" بيمنع السحب/السكرول من إظهار التحميل.
+     */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_DOWN) {
+            touchDownAt = System.currentTimeMillis()
+            return super.dispatchTouchEvent(event)
+        }
+        val result = super.dispatchTouchEvent(event) // الزر ينفّذ إجراءه أولاً.
+        // بعد تنفيذ الضغطة نُظهر التحميل — عشان طبقة التحميل ما تبتلعش الضغطة نفسها.
+        if (event.action == MotionEvent.ACTION_UP && System.currentTimeMillis() - touchDownAt < 600) {
+            PortalUi.touch()
+        }
+        return result
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +69,6 @@ class MainActivity : ComponentActivity() {
                             NetworkInfo.stopHotspot()
                             PortalController.refresh()
                         },
-                        onOpenUrl = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
                         onRestart = {
                             stopService(Intent(this, PortalService::class.java).setAction(PortalService.ACTION_STOP))
                             // خلّي STOP يوصل قبل START عشان الإعدادات الجديدة تتحمل بسعة

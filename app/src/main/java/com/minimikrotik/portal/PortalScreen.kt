@@ -5,9 +5,13 @@
 
 package com.minimikrotik.portal
 
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -22,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Delete
@@ -35,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,16 +63,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 
 @Composable
 fun PortalApp(
     onStart: () -> Unit,
     onStop: () -> Unit,
-    onOpenUrl: (String) -> Unit,
     onRestart: () -> Unit,
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
@@ -74,79 +83,143 @@ fun PortalApp(
     onDynamicColorChange: (Boolean) -> Unit,
 ) {
     var tab by remember { mutableStateOf(0) }
+    var webUrl by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Mini MikroTik", style = MaterialTheme.typography.titleLarge) },
-                actions = {
-                    IconButton(onClick = { tab = 5 }) {
-                        Icon(Icons.Filled.Settings, contentDescription = "الإعدادات")
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = tab == 0,
-                    onClick = { tab = 0 },
-                    icon = { Icon(Icons.Filled.Dashboard, contentDescription = null) },
-                    label = { Text("الحالة") },
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Mini MikroTik", style = MaterialTheme.typography.titleLarge) },
+                    actions = {
+                        IconButton(onClick = { tab = 5 }) {
+                            Icon(Icons.Filled.Settings, contentDescription = "الإعدادات")
+                        }
+                    },
                 )
-                NavigationBarItem(
-                    selected = tab == 1,
-                    onClick = { tab = 1 },
-                    icon = { Icon(Icons.Filled.People, contentDescription = null) },
-                    label = { Text("العملاء") },
+            },
+            bottomBar = {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = tab == 0,
+                        onClick = { tab = 0 },
+                        icon = { Icon(Icons.Filled.Dashboard, contentDescription = null) },
+                        label = { Text("الحالة") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 1,
+                        onClick = { tab = 1 },
+                        icon = { Icon(Icons.Filled.People, contentDescription = null) },
+                        label = { Text("العملاء") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 2,
+                        onClick = { tab = 2 },
+                        icon = { Icon(Icons.Filled.Person, contentDescription = null) },
+                        label = { Text("المستخدمون") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 3,
+                        onClick = { tab = 3 },
+                        icon = { Icon(Icons.Filled.AccountCircle, contentDescription = null) },
+                        label = { Text("البروفايلات") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 4,
+                        onClick = { tab = 4 },
+                        icon = { Icon(Icons.Filled.BarChart, contentDescription = null) },
+                        label = { Text("التقارير") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == 5,
+                        onClick = { tab = 5 },
+                        icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                        label = { Text("الإعدادات") },
+                    )
+                }
+            },
+        ) { padding ->
+            when (tab) {
+                0 -> StatusScreen(
+                    modifier = Modifier.padding(padding),
+                    onStart = onStart,
+                    onStop = onStop,
+                    onOpenUrl = { webUrl = it },
                 )
-                NavigationBarItem(
-                    selected = tab == 2,
-                    onClick = { tab = 2 },
-                    icon = { Icon(Icons.Filled.Person, contentDescription = null) },
-                    label = { Text("المستخدمون") },
-                )
-                NavigationBarItem(
-                    selected = tab == 3,
-                    onClick = { tab = 3 },
-                    icon = { Icon(Icons.Filled.AccountCircle, contentDescription = null) },
-                    label = { Text("البروفايلات") },
-                )
-                NavigationBarItem(
-                    selected = tab == 4,
-                    onClick = { tab = 4 },
-                    icon = { Icon(Icons.Filled.BarChart, contentDescription = null) },
-                    label = { Text("التقارير") },
-                )
-                NavigationBarItem(
-                    selected = tab == 5,
-                    onClick = { tab = 5 },
-                    icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                    label = { Text("الإعدادات") },
+                1 -> ClientsScreen(modifier = Modifier.padding(padding))
+                2 -> UsersScreen(modifier = Modifier.padding(padding))
+                3 -> ProfilesScreen(modifier = Modifier.padding(padding))
+                4 -> ReportsScreen(modifier = Modifier.padding(padding))
+                5 -> SettingsScreen(
+                    modifier = Modifier.padding(padding),
+                    onRestart = onRestart,
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange,
+                    dynamicColor = dynamicColor,
+                    onDynamicColorChange = onDynamicColorChange,
                 )
             }
-        },
-    ) { padding ->
-        when (tab) {
-            0 -> StatusScreen(
-                modifier = Modifier.padding(padding),
-                onStart = onStart,
-                onStop = onStop,
-                onOpenUrl = onOpenUrl,
-            )
-            1 -> ClientsScreen(modifier = Modifier.padding(padding))
-            2 -> UsersScreen(modifier = Modifier.padding(padding))
-            3 -> ProfilesScreen(modifier = Modifier.padding(padding))
-            4 -> ReportsScreen(modifier = Modifier.padding(padding))
-            5 -> SettingsScreen(
-                modifier = Modifier.padding(padding),
-                onRestart = onRestart,
-                themeMode = themeMode,
-                onThemeModeChange = onThemeModeChange,
-                dynamicColor = dynamicColor,
-                onDynamicColorChange = onDynamicColorChange,
-            )
         }
+
+        // دائرة تحميل موحّدة فوق كل الشاشات، وتمنع أي ضغطة تانية أثناء التنفيذ.
+        if (PortalUi.busy) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.28f))
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Text("جارٍ التحميل...", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+
+        // فتح صفحات البوابة والأدمن جوّه التطبيق نفسه بدل متصفح خارجي.
+        webUrl?.let { url ->
+            WebViewPanel(url = url, onClose = { webUrl = null })
+        }
+    }
+}
+
+@Composable
+private fun WebViewPanel(url: String, onClose: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        TopAppBar(
+            title = { Text("صفحة البوابة", style = MaterialTheme.typography.titleMedium) },
+            navigationIcon = {
+                IconButton(onClick = onClose) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
+                }
+            },
+        )
+        AndroidView(
+            factory = { context ->
+                WebView(context).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    webViewClient = WebViewClient()
+                    loadUrl(url)
+                }
+            },
+            update = { view -> if (view.url != url) view.loadUrl(url) },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
@@ -158,6 +231,8 @@ fun StatusScreen(
     onOpenUrl: (String) -> Unit,
 ) {
     val status by PortalController.status.collectAsState()
+    // فكّ قفل زر تشغيل/إيقاف لما الخدمة توصل للحالة المطلوبة.
+    LaunchedEffect(status.running) { PortalUi.sync(status.running) }
     // الأرقام بس بتتحدّث هنا — قائمة العملاء بقت في صفحة مستقلة عشان ما تبطّش الحالة.
     var clientCount by remember { mutableStateOf(0) }
     var activeCount by remember { mutableStateOf(0) }
@@ -271,16 +346,19 @@ fun StatusScreen(
             // زران بس في صفحة الحالة: تشغيل / إيقاف. باقي الإجراءات في التبويبات أو روابط نصية فوق.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
-                    onClick = onStart,
+                    onClick = { PortalUi.runUntil(true, onStart) },
                     modifier = Modifier.weight(1f).height(56.dp),
+                    // بعد الضغط يتقفل لحد ما الخدمة تبدأ فعلاً، ومعاه دائرة التحميل.
+                    enabled = !status.running && !PortalUi.busy,
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("تشغيل")
                 }
                 OutlinedButton(
-                    onClick = onStop,
+                    onClick = { PortalUi.runUntil(false, onStop) },
                     modifier = Modifier.weight(1f).height(56.dp),
+                    enabled = status.running && !PortalUi.busy,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
