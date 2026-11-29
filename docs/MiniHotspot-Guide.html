@@ -55,7 +55,7 @@
   <h1>Mini MikroTik Hotspot</h1>
   <div class="sub">دليل المستخدم والمسؤول — كل مميزات البرنامج</div>
   <div class="meta">
-    <div class="pill">الإصدار 0.12 · versionCode 12</div>
+    <div class="pill">الإصدار 0.13 · versionCode 13</div>
     <div class="pill">نسخة احتياطية v7</div>
     <div class="pill">أندرويد 12+ · Root / Magisk</div>
     <div class="pill">Kotlin + Jetpack Compose</div>
@@ -92,7 +92,7 @@
 <div class="section">
 <h1>1. ما هو البرنامج وماذا يغطّي؟</h1>
 <p>تطبيق أندرويد أصلي يحوّل الهاتف إلى نقطة وصول Wi‑Fi hotspot مع بوابة دخول (Captive Portal) وإدارة مستخدمين شبيهة بـ MikroTik Hotspot / User Manager. التطبيق مبني بـ Kotlin وJetpack Compose (Material 3 / Material You)، ويستخدم صلاحية <span class="k">root</span> لتثبيت قواعد <span class="code" style="display:inline;padding:2pt 4pt">iptables</span> فقط؛ خادما HTTP وDNS يشتغلا بصلاحية التطبيق العادية.</p>
-<p>النسخة الحالية: <b>0.12 / versionCode 12</b>، قاعدة بيانات v5، ونسخة احتياطية v7.</p>
+<p>النسخة الحالية: <b>0.13 / versionCode 13</b>، قاعدة بيانات v5، ونسخة احتياطية v7.</p>
 <h3>اللي بيغطّيه</h3>
 <div class="grid">
   <div class="box"><span class="k">المصادقة:</span> مستخدمون محليون، كوبونات، ضيوف، RADIUS PAP خارجي.</div>
@@ -115,7 +115,7 @@
 </ul>
 <h3>التثبيت والتشغيل</h3>
 <ol>
-  <li>ثبّت APK من <span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\APKs\MiniHotspot-debug.apk</span>.</li>
+  <li>ثبّت APK من <span class="code" style="display:inline;padding:2pt 4pt">C:\apk-builds\APKs\MiniHotspot-debug.apk</span> — التطبيق هيظهر على الشاشة بأيقونة خاصة (خلفية زرقاء وموجات واي فاي)، وإشعار الخدمة هيستخدم نفس الأيقونة.</li>
   <li>لو الـ uid اتغيّر بعد إعادة التثبيت، افتح Magisk واسمح لتطبيق <b>Mini MikroTik</b> بالـ root مرة واحدة.</li>
   <li>افتح التطبيق واضغط <b>تشغيل البوابة</b>.</li>
   <li>من تبويب <b>الحالة</b> تقدر تشوف البوابة والعدّادات؛ وفيه زران بس: <b>تشغيل</b> و<b>إيقاف</b> (الإيقاف يوقف الخدمة والهوتسبوت). بعد الضغط على أي زر يتقفل الزر ويظهر تحميل لحد ما الخدمة توصل للحالة المطلوبة، عشان ما تحصلش ضغطة مكررة بالغلط. روابط <b>صفحة الدخول</b> و<b>لوحة الأدمن</b> ظاهرة داخل بطاقة تفاصيل الشبكة وقابلة للنسخ (اضغط مطولاً على الرابط)، ومفيش فتح لصفحات جوّه التطبيق أو متصفح خارجي. رمز الأدمن الافتراضي <span class="code" style="display:inline;padding:2pt 4pt">change-me</span>.</li>
