@@ -5,11 +5,8 @@
 
 package com.minimikrotik.portal
 
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,9 +21,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Delete
@@ -67,9 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 
 @Composable
@@ -83,7 +78,6 @@ fun PortalApp(
     onDynamicColorChange: (Boolean) -> Unit,
 ) {
     var tab by remember { mutableStateOf(0) }
-    var webUrl by remember { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
@@ -143,7 +137,6 @@ fun PortalApp(
                     modifier = Modifier.padding(padding),
                     onStart = onStart,
                     onStop = onStop,
-                    onOpenUrl = { webUrl = it },
                 )
                 1 -> ClientsScreen(modifier = Modifier.padding(padding))
                 2 -> UsersScreen(modifier = Modifier.padding(padding))
@@ -185,41 +178,6 @@ fun PortalApp(
                 }
             }
         }
-
-        // فتح صفحات البوابة والأدمن جوّه التطبيق نفسه بدل متصفح خارجي.
-        webUrl?.let { url ->
-            WebViewPanel(url = url, onClose = { webUrl = null })
-        }
-    }
-}
-
-@Composable
-private fun WebViewPanel(url: String, onClose: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        TopAppBar(
-            title = { Text("صفحة البوابة", style = MaterialTheme.typography.titleMedium) },
-            navigationIcon = {
-                IconButton(onClick = onClose) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
-                }
-            },
-        )
-        AndroidView(
-            factory = { context ->
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    webViewClient = WebViewClient()
-                    loadUrl(url)
-                }
-            },
-            update = { view -> if (view.url != url) view.loadUrl(url) },
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 }
 
@@ -228,7 +186,6 @@ fun StatusScreen(
     modifier: Modifier = Modifier,
     onStart: () -> Unit,
     onStop: () -> Unit,
-    onOpenUrl: (String) -> Unit,
 ) {
     val status by PortalController.status.collectAsState()
     // فكّ قفل زر تشغيل/إيقاف لما الخدمة توصل للحالة المطلوبة.
@@ -314,29 +271,44 @@ fun StatusScreen(
                     Info("الخروج", status.upstream.ifBlank { "—" })
                     Info("HTTP / DNS", "${PortalConfig.httpPort} / ${PortalConfig.dnsPort}")
                     Info("محظورون", blockedCount.toString())
+                    Text(
+                        "سامسونج: فعّل «المشاركة عبر Wi-Fi» في إعدادات الهوتسبوت عشان النت يوصل للعملاء.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
 
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(18.dp),
-                    ) {
-                        Text(
-                            "صفحة الدخول",
-                            color = if (status.gateway.isNotBlank()) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable(enabled = status.gateway.isNotBlank()) {
-                                if (status.portalUrl.isNotBlank()) onOpenUrl(status.portalUrl)
-                            },
-                        )
-                        Text(
-                            "لوحة الأدمن",
-                            color = if (status.gateway.isNotBlank()) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textDecoration = TextDecoration.Underline,
-                            modifier = Modifier.clickable(enabled = status.gateway.isNotBlank()) {
-                                if (status.adminUrl.isNotBlank()) onOpenUrl(status.adminUrl)
-                            },
-                        )
+                    // الروابط للعرض والنسخ فقط — ما بيتفتحوش جوّه التطبيق ولا بمتصفح خارجي.
+                    SelectionContainer {
+                        Column(
+                            Modifier.fillMaxWidth().padding(top = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                "صفحة الدخول",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                status.portalUrl.ifBlank { "—" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                "لوحة الأدمن",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                status.adminUrl.ifBlank { "—" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                "اضغط مطولاً على أي رابط لنسخه",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
