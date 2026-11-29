@@ -4,6 +4,7 @@
 
 ## تنزيلات جاهزة
 
+- المستودع: [Mini MikroTik Hotspot](https://github.com/mega-19/Mini-MikroTik-Hotspot)
 - [APK الإصدار 0.9](apk/MiniHotspot-debug.apk) — مثبّت وجرّب على Samsung A21s / أندرويد 12 (يحتاج root عبر Magisk).
 - [دليل المستخدم والمسؤول PDF](docs/MiniHotspot-User-Guide.pdf) — 21 صفحة تشرح كل مميزات البرنامج.
 - [مصدر الدليل HTML](docs/MiniHotspot-Guide.html) للتعديل وإعادة التوليد.
