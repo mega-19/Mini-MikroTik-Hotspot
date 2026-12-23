@@ -132,7 +132,7 @@ fun SettingsScreen(
         PortalConfig.band = band
         PortalConfig.upstreamMode = upstream
         PortalConfig.httpPort = httpPort.toIntOrNull() ?: 8080
-        PortalConfig.dnsPort = dnsPort.toIntOrNull() ?: 5353
+        PortalConfig.dnsPort = dnsPort.toIntOrNull() ?: 15353
         PortalConfig.portalTitle = title
         PortalConfig.welcomeText = welcome
         PortalConfig.adminToken = token

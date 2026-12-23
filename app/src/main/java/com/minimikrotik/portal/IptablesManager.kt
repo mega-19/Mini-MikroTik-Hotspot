@@ -82,11 +82,9 @@ object IptablesManager {
             ensure("filter", listOf("INPUT") + spec, listOf("-I", "INPUT", "1") + spec)
         }
 
-        // ردود DNS المحلية تظهر للعميل كأنها من المنفذ 53
+        // ردود DNS بتخرج من سوكيت مربوط بعنوان البوابة، فالـ NAT العكسي بيرجّع مصدرها
+        // لخادم DNS اللي العميل سأله فعلاً — أي SNAT هنا بيكسر المطابقة مع الـ conntrack.
         purgeStaleDnsSnat()
-        val snat = listOf("POSTROUTING", "-p", "udp", "--sport", PortalConfig.dnsPort,
-            "-j", "SNAT", "--to-source", "${net.gateway}:53")
-        ensure("nat", snat, listOf("-A") + snat)
         addMasquerade(net)
         RootShell.run("sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1 || /system/bin/sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1")
         syncPolicies()
@@ -139,9 +137,6 @@ object IptablesManager {
         }
 
         purgeStaleDnsSnat()
-        val snat = listOf("POSTROUTING", "-p", "udp", "--sport", PortalConfig.dnsPort,
-            "-j", "SNAT", "--to-source", "${net.gateway}:53")
-        ensure("nat", snat, listOf("-A") + snat)
         addMasquerade(net)
 
         // إعادة السماح للعملاء اللي سجّلوا دخولهم بعد ما القواعد اتمسحت
@@ -201,11 +196,11 @@ object IptablesManager {
         }
     }
 
-    /** يمنع تراكم قواعد SNAT للمنفذ 5353 لما عنوان البوابة يتغيّر. */
+    /** يمنع تراكم قواعد SNAT للمنفذ لما عنوان البوابة يتغيّر (وكمان البورت القديم 5353). */
     private fun purgeStaleDnsSnat() {
         val rules = run("nat", listOf("-S", "POSTROUTING")).second
         rules.lines()
-            .filter { it.contains("--sport ${PortalConfig.dnsPort}") && it.contains("-j SNAT") }
+            .filter { (it.contains("--sport ${PortalConfig.dnsPort}") || it.contains("--sport 5353")) && it.contains("-j SNAT") }
             .forEach { line ->
                 val spec = line.removePrefix("-A POSTROUTING ").trim()
                 if (spec.isNotBlank() && spec != line) {

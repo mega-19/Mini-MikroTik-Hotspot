@@ -1,5 +1,6 @@
 package com.minimikrotik.portal
 
+import android.util.Log
 import java.io.ByteArrayOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -18,11 +19,15 @@ object DnsServer {
 
     fun start(gateway: String, stop: AtomicBoolean, upstreamDns: List<String>) {
         val socket = try {
-            DatagramSocket(PortalConfig.dnsPort, InetAddress.getByName("0.0.0.0"))
-        } catch (_: Exception) {
+            // الربط بعنوان البوابة نفسه (نفس عنوان الـ DNAT) عشان رد الـ DNS يطابق قاعدة الـ conntrack
+            // والـ NAT يرجّع مصدره لعنوان خادم DNS اللي العميل سأله فعلاً (DHCP أو غيره) بدل عنوان البوابة.
+            DatagramSocket(PortalConfig.dnsPort, InetAddress.getByName(gateway))
+        } catch (e: Exception) {
+            // البورت ممكن يكون محجوز (مثلًا mDNS على رومات AOSP في 5353) — نسيبه يظهر في اللوج بدل ما يفشل في صمت.
+            Log.e("DnsServer", "bind failed on port ${PortalConfig.dnsPort}", e)
             return
         }
-        val resolvers = upstreamDns.ifEmpty { listOf("8.8.8.8") }
+        val resolvers = (upstreamDns + listOf("8.8.8.8", "1.1.1.1")).distinct()
         val pool = Executors.newCachedThreadPool { r -> Thread(r, "dns-forward").apply { isDaemon = true } }
         socket.use { sock ->
             val ipBytes = InetAddress.getByName(gateway).address
@@ -43,20 +48,28 @@ object DnsServer {
                     } else {
                         // أي استعلام غير أسماء الفحص يتForward لـ DNS الحقيقي
                         pool.execute {
-                            try {
-                                DatagramSocket().use { forward ->
-                                    forward.soTimeout = 3000
-                                    val resolver = InetAddress.getByName(resolvers.first())
-                                    forward.send(DatagramPacket(query, query.size, resolver, 53))
-                                    val answer = ByteArray(4096)
-                                    val reply = DatagramPacket(answer, answer.size)
-                                    forward.receive(reply)
-                                    val bytes = reply.data.copyOfRange(reply.offset, reply.offset + reply.length)
-                                    if (!stop.get()) sock.send(DatagramPacket(bytes, bytes.size, client, clientPort))
+                            // جرّب كل الـ resolvers بالترتيب: أي قائمة قديمة من dumpsys ممكن يكون فيها عناوين ميتة.
+                            var forwarded = false
+                            for (resolverIp in resolvers) {
+                                if (stop.get() || forwarded) break
+                                try {
+                                    DatagramSocket().use { forward ->
+                                        forward.soTimeout = 1500
+                                        val resolver = InetAddress.getByName(resolverIp)
+                                        forward.connect(resolver, 53)
+                                        forward.send(DatagramPacket(query, query.size, resolver, 53))
+                                        val answer = ByteArray(4096)
+                                        val reply = DatagramPacket(answer, answer.size)
+                                        forward.receive(reply)
+                                        val bytes = reply.data.copyOfRange(reply.offset, reply.offset + reply.length)
+                                        if (!stop.get()) sock.send(DatagramPacket(bytes, bytes.size, client, clientPort))
+                                        forwarded = true
+                                    }
+                                } catch (_: Exception) {
+                                    // جرّب اللي بعده
                                 }
-                            } catch (_: Exception) {
-                                // استعلام فاشل؛ العميل هيحاول تاني
                             }
+                            if (!forwarded) Log.w("DnsServer", "forward failed for $clientIp:$clientPort via $resolvers")
                         }
                     }
                 } catch (_: Exception) {

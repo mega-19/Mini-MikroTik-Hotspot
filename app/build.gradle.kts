@@ -15,8 +15,8 @@ android {
         applicationId = "com.minimikrotik.portal"
         minSdk = 31
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.13"
+        versionCode = 14
+        versionName = "0.14"
     }
 
     buildTypes {

@@ -37,6 +37,15 @@ object PortalConfig {
             if (!prefs.contains("dhcp_migrated_v7")) {
                 prefs.edit().putBoolean("dhcp_enabled", true).putBoolean("dhcp_migrated_v7", true).apply()
             }
+            // بورت 5353 بتاع mDNS بتاع Android على رومات AOSP: الـ mdnsd ممكن يمسكه فالـ DNS الداخلي ما يربطش.
+            // ننقل أي قيمة 5353 متخزّنة لبورت داخلي فاضي مرة واحدة (العملاء مش بيشوفوه؛ التحويل DNAT شفاف).
+            if (!prefs.contains("dns_port_migrated_v14")) {
+                val cur = prefs.getInt("dns_port", 5353)
+                prefs.edit()
+                    .putInt("dns_port", if (cur == 5353) 15353 else cur)
+                    .putBoolean("dns_port_migrated_v14", true)
+                    .apply()
+            }
             // الإصدار ده بيلغي تعديل البوابة/DHCP نهائياً؛ أي قيمة قديمة متخزّنة تتمسح مرة واحدة.
             if (!prefs.contains("gateway_locked_v8")) {
                 prefs.edit()
@@ -116,7 +125,7 @@ object PortalConfig {
         set(value) = prefs.edit().putInt("http_port", value.coerceIn(1, 65535)).apply()
 
     var dnsPort: Int
-        get() = prefs.getInt("dns_port", 5353).coerceIn(1, 65535)
+        get() = prefs.getInt("dns_port", 15353).coerceIn(1, 65535)
         set(value) = prefs.edit().putInt("dns_port", value.coerceIn(1, 65535)).apply()
 
     var portalTitle: String
@@ -255,7 +264,7 @@ object PortalConfig {
         dhcpPoolStart = s("dhcp_pool_start", ""); dhcpPoolEnd = s("dhcp_pool_end", "")
         ssid = s("ssid", "MiniTest"); band = s("band", "bridged")
         upstreamMode = s("upstream_mode", "auto")
-        httpPort = i("http_port", 8080); dnsPort = i("dns_port", 5353)
+        httpPort = i("http_port", 8080); dnsPort = i("dns_port", 15353).let { if (it == 5353) 15353 else it }
         portalTitle = s("portal_title", "Wi-Fi Hotspot")
         welcomeText = s("welcome_text", "أدخل اسمك عشان تستخدم الشبكة:")
         checkIntervalSec = i("check_interval", 5)

@@ -55,7 +55,7 @@
   <h1>Mini MikroTik Hotspot</h1>
   <div class="sub">دليل المستخدم والمسؤول — كل مميزات البرنامج</div>
   <div class="meta">
-    <div class="pill">الإصدار 0.13 · versionCode 13</div>
+    <div class="pill">الإصدار 0.14 · versionCode 14</div>
     <div class="pill">نسخة احتياطية v7</div>
     <div class="pill">أندرويد 12+ · Root / Magisk</div>
     <div class="pill">Kotlin + Jetpack Compose</div>
@@ -92,7 +92,7 @@
 <div class="section">
 <h1>1. ما هو البرنامج وماذا يغطّي؟</h1>
 <p>تطبيق أندرويد أصلي يحوّل الهاتف إلى نقطة وصول Wi‑Fi hotspot مع بوابة دخول (Captive Portal) وإدارة مستخدمين شبيهة بـ MikroTik Hotspot / User Manager. التطبيق مبني بـ Kotlin وJetpack Compose (Material 3 / Material You)، ويستخدم صلاحية <span class="k">root</span> لتثبيت قواعد <span class="code" style="display:inline;padding:2pt 4pt">iptables</span> فقط؛ خادما HTTP وDNS يشتغلا بصلاحية التطبيق العادية.</p>
-<p>النسخة الحالية: <b>0.13 / versionCode 13</b>، قاعدة بيانات v5، ونسخة احتياطية v7.</p>
+<p>النسخة الحالية: <b>0.14 / versionCode 14</b>، قاعدة بيانات v5، ونسخة احتياطية v7.</p>
 <h3>اللي بيغطّيه</h3>
 <div class="grid">
   <div class="box"><span class="k">المصادقة:</span> مستخدمون محليون، كوبونات، ضيوف، RADIUS PAP خارجي.</div>
@@ -406,6 +406,7 @@ C:\platform-tools\adb.exe install -r C:\apk-builds\APKs\MiniHotspot-debug.apk</d
 <div class="box"><span class="k">الحصة خلصت ورجعت فتحت من أول وجديد؟</span><br>اتصلح في 0.7: الحصة والزمن تراكميون، والحساب/الكرت بيتعطّل تلقائياً لحد ما الأدمن يشحنه. الرسالة بتفضل ظاهرة في صفحة الدخول.</div>
 <div class="box"><span class="k">المستخدم محذوف أو الكوبون مش شغال؟</span><br>الدخول الفاشل بيظهر سبب واضح بدل «اسم المستخدم غير موجود». راجع تاب المستخدمون أو <span class="code" style="display:inline;padding:2pt 4pt">/admin</span>.</div>
 <div class="box"><span class="k">التطبيق ما عندهش root؟</span><br>افتح Magisk واسمح للتطبيق بصلاحية root بعد كل إعادة تغير الـ uid، ثم أعد تشغيل البوابة.</div>
+<div class="box"><span class="k">على روم AOSP (أندرويد 13 ونحوه): العميل متصل بالشبكة بس صفحة تسجيل الدخول ما بتظهرش؟</span><br>ده كان بيحصل قبل 0.14 لأن بورت DNS الداخلي (5353) بتاع mDNS بتاع النظام على رومات AOSP. في 0.14 البورت بقى 15353، وردود الـ DNS بترجع من عنوان خادم الـ DNS الصح. لو لسه المشكلة موجودة: حدّث للتطبيق 0.14، اقفل وافتح البوابة، وخلي العميل ينسى الشبكة ويتصل من جديد، وجرّب تفتح أي موقع http بالاسم (مش https) عشان صفحة الدخول تظهر.</div>
 <div class="box"><span class="k">على سامسونج: العميل متصل بالهوتسبوت بس مفيش نت؟</span><br>فعّل <b>المشاركة عبر Wi‑Fi (Wi‑Fi sharing)</b> في: الإعدادات → الاتصالات → مشاركة الإنترنت والربط → إعدادات الهوتسبوت، ثم أعد تشغيل البوابة من التطبيق. الخيار ده إلزامي على أجهزة سامسونج عشان التوجيه بين الواي فاي والـ AP يشتغل.</div>
 </div>
 
@@ -414,7 +415,7 @@ C:\platform-tools\adb.exe install -r C:\apk-builds\APKs\MiniHotspot-debug.apk</d
 <h1>19. حدود النسخة</h1>
 <p>البرنامج تقريب واسع لـ Hotspot/User Manager بتاع MikroTik داخل APK واحد، مش نسخة كاملة من RouterOS (اللي فيه routing/bridging/QoS/MPLS/... إلخ). اللي بيغطّيه هنا: المصادقة، الكوبونات، قفل المحاولات، البروفايلات، الحصص التراكمية، الزمن، السرعة التقريبية، Walled Garden، الحظر، عزل العملاء، إعادة التوجيه، DNS، RADIUS، API، قوالب HTML، النسخ الاحتياطي، والتقارير.</p>
 <div class="ok" style="margin-top:25pt;text-align:center">
-  نهاية الدليل — الإصدار 0.12 · تم التوثيق بعد البناء والاختبار على الجهاز الفعلي.
+  نهاية الدليل — الإصدار 0.14 · تم التوثيق بعد البناء والاختبار على الجهاز الفعلي.
 </div>
 </div>
 

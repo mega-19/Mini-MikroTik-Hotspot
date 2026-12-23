@@ -89,10 +89,17 @@ object NetworkInfo {
     /** DNS servers اللي الجهاز بيستخدمها حالياً (من الواي فاي أو البيانات). */
     fun dnsServers(): List<String> {
         val out = RootShell.run("dumpsys wifi").second
-        val found = Regex("""DNS servers:\s*\[([^\]]+)\]""").find(out)?.groupValues?.get(1)
-            ?.split(",")?.map { it.trim() }
-            ?.filter { Regex("""^\d+\.\d+\.\d+\.\d+$""").matches(it) }
-        return found?.takeIf { it.isNotEmpty() } ?: listOf("8.8.8.8", "1.1.1.1")
+        // dumpsys فيه سجلات DHCP تاريخية لشبكات قديمة؛ ناخد إعدادات الاتصال الحالي أولًا،
+        // وبعده آخر ظهور، عشان ما نبعتش الاستعلامات لخادم DNS ميت من شبكة سابقة.
+        val current = Regex("""mDhcpResultsParcelable[^\n]*DNS servers:\s*\[([^\]]+)\]""")
+            .find(out)?.groupValues?.get(1)
+        val last = Regex("""DNS servers:\s*\[([^\]]+)\]""").findAll(out).lastOrNull()?.groupValues?.get(1)
+        val ips = listOfNotNull(current, last)
+            .flatMap { it.split(Regex("[,\\s]+")) }
+            .map { it.trim() }
+            .filter { Regex("""^\d+\.\d+\.\d+\.\d+$""").matches(it) }
+            .distinct()
+        return ips.ifEmpty { listOf("8.8.8.8", "1.1.1.1") }
     }
 
     fun macFor(ip: String): String {
